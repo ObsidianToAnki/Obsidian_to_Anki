@@ -1,5 +1,5 @@
-import { FIELDS_DICT } from './field-interface'
 import { AnkiConnectNote } from './note-interface'
+import { FIELDS_DICT } from './field-interface'
 
 export interface PluginSettings {
 	CUSTOM_REGEXPS: Record<string, string>,
@@ -17,7 +17,16 @@ export interface PluginSettings {
 		"Delete Note Line": string,
 		"Frozen Fields Line": string
 	},
+	RegexPatterns: {
+		"Frozen Fields": string,
+		"Target Deck": string,
+		"File Tags": string,
+		"Note": string,
+		"Inline Note": string,
+		"Delete Note": string
+	},
 	Defaults: {
+		"Folder as Deck": boolean,
 		"Scan Directory": string,
 		"Tag": string,
 		"Deck": string,
@@ -27,9 +36,10 @@ export interface PluginSettings {
 		"CurlyCloze": boolean,
 		"CurlyCloze - Highlights to Clozes": boolean,
 		"ID Comments": boolean,
-		"Add Obsidian Tags": boolean
+		"Add Obsidian Tags": boolean,
+		"Add File Tags to Card": boolean
 	},
-	IGNORED_FILE_GLOBS:string[]
+	IGNORED_FILE_GLOBS: string[]
 }
 
 export interface FileData {
@@ -49,11 +59,13 @@ export interface FileData {
 	INLINE_REGEXP: RegExp
 	EMPTY_REGEXP: RegExp
 
+	folder_as_deck: boolean
 	curly_cloze: boolean
 	highlights_to_cloze: boolean
 	comment: boolean
 	add_context: boolean
-	add_obs_tags: boolean
+	add_obs_tags: boolean,
+	add_file_tags: boolean
 }
 
 export interface ParsedSettings extends FileData {
