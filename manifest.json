@@ -1,10 +1,10 @@
 {
-  "id": "obsidian-to-anki-plugin",
-  "name": "Obsidian_to_Anki",
-  "version": "3.6.0",
+  "id": "norcx' obsidian-to-anki-plugin",
+  "name": "better obsidian to anki",
+  "version": "0.2.1",
   "minAppVersion": "0.9.20",
-  "description": "This is an Anki integration plugin! Designed for efficient bulk exporting.",
-  "author": "Pseudonium",
-  "authorUrl": "https://github.com/Pseudonium/Obsidian_to_Anki",
+  "description": "More function for obsidian to anki",
+  "author": "Norcx",
+  "authorUrl": "https://github.com/norcx/new_obsidian_to_anki",
   "isDesktopOnly": true
 }

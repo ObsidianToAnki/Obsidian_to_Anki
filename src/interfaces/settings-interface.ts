@@ -27,7 +27,9 @@ export interface PluginSettings {
 		"CurlyCloze": boolean,
 		"CurlyCloze - Highlights to Clozes": boolean,
 		"ID Comments": boolean,
-		"Add Obsidian Tags": boolean
+		"Add Obsidian Tags": boolean,
+		"Add Card link": boolean
+
 	},
 	IGNORED_FILE_GLOBS:string[]
 }
@@ -54,10 +56,12 @@ export interface FileData {
 	comment: boolean
 	add_context: boolean
 	add_obs_tags: boolean
+	add_card_link: boolean
 }
 
 export interface ParsedSettings extends FileData {
 	add_file_link: boolean
+	scan_directory: string
 	folder_decks: Record<string, string>
 	folder_tags: Record<string, string>
 	ignored_file_globs: string[]

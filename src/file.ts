@@ -1,5 +1,4 @@
 /*Performing plugin operations on markdown file contents*/
-
 import { FROZEN_FIELDS_DICT } from './interfaces/field-interface'
 import { AnkiConnectNote, AnkiConnectNoteAndID } from './interfaces/note-interface'
 import { FileData } from './interfaces/settings-interface'
@@ -11,8 +10,12 @@ import { FormatConverter } from './format'
 import { CachedMetadata, HeadingCache } from 'obsidian'
 
 const double_regexp: RegExp = /(?:\r\n|\r|\n)((?:\r\n|\r|\n)(?:<!--)?ID: \d+)/g
+const card_regexp: RegExp = /(?:\r\n|\r|\n)((?:\r\n|\r|\n)[Card])/g
 
-function id_to_str(identifier:number, inline:boolean = false, comment:boolean = false): string {
+function id_to_str(identifier:number, inline:boolean = false, comment:boolean = false,blocklinkid:boolean): string {
+    if(blocklinkid){
+        return "^ID-"+identifier.toString()
+    }
     let result = "ID: " + identifier.toString()
     if (comment) {
         result = "<!--" + result + "-->"
@@ -92,8 +95,8 @@ abstract class AbstractFile {
     tags: string[]
 
     formatter: FormatConverter
-
-    constructor(file_contents: string, path:string, url: string, data: FileData, file_cache: CachedMetadata) {
+    add_card_link:boolean
+    constructor(file_contents: string, path:string, url: string, data: FileData, file_cache: CachedMetadata, add_card_link:boolean) {
         this.data = data
         this.file = file_contents
         this.path = path
@@ -101,6 +104,7 @@ abstract class AbstractFile {
         this.original_file = this.file
         this.file_cache = file_cache
         this.formatter = new FormatConverter(file_cache, this.data.vault_name)
+        this.add_card_link = add_card_link
     }
 
     setup_frozen_fields_dict() {
@@ -131,6 +135,7 @@ abstract class AbstractFile {
     setup_target_deck() {
         const result = this.file.match(this.data.DECK_REGEXP)
         this.target_deck = result ? result[1] : this.data.template["deckName"]
+
     }
 
     setup_global_tags() {
@@ -154,7 +159,7 @@ abstract class AbstractFile {
         let result: string = this.path
         let currentContext: HeadingCache[] = []
         if (!(this.file_cache.hasOwnProperty('headings'))) {
-            return result
+            return "<br>"+result+"<br>"+"<hr>"
         }
         for (let currentHeading of this.file_cache.headings) {
             if (position < currentHeading.position.start.offset) {
@@ -174,11 +179,17 @@ abstract class AbstractFile {
         }
         let heading_strs: string[] = []
         for (let contextHeading of currentContext) {
-            heading_strs.push(contextHeading.heading)
+            let convertedHeading = contextHeading.heading
+            // 修改：添加Markdown链接转换为HTML链接的代码
+            const markdownLinkRegex = /\[([^\]]+)\]\(([^)]+)\)/g;
+            convertedHeading = contextHeading.heading.replace(markdownLinkRegex, '<a href="$2">$1</a>');
+            const mathRegex = /\$(.+?)\$/g;
+            convertedHeading = convertedHeading.replace(mathRegex, '\\($1\\)');
+            heading_strs.push(convertedHeading)
         }
         let result_arr: string[] = [result]
         result_arr.push(...heading_strs)
-        return result_arr.join(" > ")
+        return "<br>"+result_arr.join("<br>")+"<br>"+"<hr>"
     }
 
     abstract writeIDs(): void
@@ -189,8 +200,8 @@ abstract class AbstractFile {
 
     getCreateDecks(): AnkiConnect.AnkiConnectRequest {        
         let actions: AnkiConnect.AnkiConnectRequest[] = []
-        for (let note of this.all_notes_to_add) {
-            actions.push(AnkiConnect.createDeck(note.deckName))
+        if (this.all_notes_to_add.length || this.notes_to_edit.length) {
+            actions.push(AnkiConnect.createDeck(this.target_deck))
         }
         return AnkiConnect.multi(actions)
     }
@@ -259,8 +270,8 @@ export class AllFile extends AbstractFile {
     regex_notes_to_add: AnkiConnectNote[]
     regex_id_indexes: number[]
 
-    constructor(file_contents: string, path:string, url: string, data: FileData, file_cache: CachedMetadata) {
-        super(file_contents, path, url, data, file_cache)
+    constructor(file_contents: string, path:string, url: string, data: FileData, file_cache: CachedMetadata,add_card_link:boolean) {
+        super(file_contents, path, url, data, file_cache, add_card_link)
         this.custom_regexps = data.custom_regexps
     }
 
@@ -417,6 +428,7 @@ export class AllFile extends AbstractFile {
         }
     }
 
+
     scanFile() {
         this.setupScan()
         this.scanNotes()
@@ -434,6 +446,31 @@ export class AllFile extends AbstractFile {
     fix_newline_ids() {
         this.file = this.file.replace(double_regexp, "$1")
     }
+    getAddNotesWithId(): AnkiConnect.AnkiConnectRequest {
+        let actions: AnkiConnect.AnkiConnectRequest[] = [];
+        this.all_notes_to_add.forEach((note, index) => {
+            // 使用this.note_ids数组中的相应ID
+            let id = this.note_ids[index];
+            if (id !== null) {
+                let updated = false; // 标志是否成功替换
+                // 遍历note.fields，查找"ID-null"的子字符串，替换为"ID-"+String(id)
+                for (let key in note.fields) {
+                    let originalValue = note.fields[key];
+                    note.fields[key] = originalValue.replace(/ID-null/g, "ID-" + id);
+                    // 如果字段被更新，则设置 updated 为 true
+                    if (originalValue !== note.fields[key]) {
+                        updated = true;
+                    }
+                }
+                // 如果成功替换，则添加更新操作，并继续到下一个笔记
+                if (updated) {
+                    actions.push(AnkiConnect.updateNoteFields(id, note.fields));
+                }
+            }
+        });
+        return AnkiConnect.multi(actions);
+    }
+    
 
     writeIDs() {
         let normal_inserts: [number, string][] = []
@@ -441,7 +478,7 @@ export class AllFile extends AbstractFile {
             (id_position: number, index: number) => {
                 const identifier: number | null = this.note_ids[index]
                 if (identifier) {
-                    normal_inserts.push([id_position, id_to_str(identifier, false, this.data.comment)])
+                    normal_inserts.push([id_position, id_to_str(identifier, false, this.data.comment,this.data.add_card_link)])
                 }
             }
         )
@@ -450,7 +487,7 @@ export class AllFile extends AbstractFile {
             (id_position: number, index: number) => {
                 const identifier: number | null = this.note_ids[index + this.notes_to_add.length] //Since regular then inline
                 if (identifier) {
-                    inline_inserts.push([id_position, id_to_str(identifier, true, this.data.comment)])
+                    inline_inserts.push([id_position, id_to_str(identifier, true, this.data.comment,this.data.add_card_link)])
                 }
             }
         )
@@ -459,7 +496,7 @@ export class AllFile extends AbstractFile {
             (id_position: number, index: number) => {
                 const identifier: number | null = this.note_ids[index + this.notes_to_add.length + this.inline_notes_to_add.length] // Since regular then inline then regex
                 if (identifier) {
-                    regex_inserts.push([id_position, "\n" + id_to_str(identifier, false, this.data.comment)])
+                    regex_inserts.push([id_position, "\n" + id_to_str(identifier, false, this.data.comment,this.data.add_card_link)])
                 }
             }
         )

@@ -1,0 +1,246 @@
+{
+  "settings": {
+    "CUSTOM_REGEXPS": {
+      "Basic": "",
+      "Basic+": "",
+      "Basic++": "",
+      "Basic+++": "",
+      "Basic-73fde": "",
+      "Cloze ALL": "((?:.+\\n)*(?:.*{{c.*)(?:\\n(?:^.{1,3}$|^.{4}(?<!<!--)(?<!\\^ID-).*))*)",
+      "Pot Card 2": "",
+      "Python - Basic": "",
+      "Python - Basic (and reversed card)": "",
+      "Python - Cloze": "",
+      "UVBasic-English": "",
+      "单词": "",
+      "图片遮盖": "",
+      "填空题": "",
+      "红宝书": "",
+      "问答题": "((?:[^\\n][\\n]?)+)\\n\\?{2} *\\n((?:\\n?(?:^.{1,3}$|^.{4}(?<!<!--)(?<!\\^ID-).*))+)",
+      "问答题（同时生成翻转的卡片<可选>）": "",
+      "问答题（同时生成翻转的卡片）": "",
+      "问答题（输入答案）": ""
+    },
+    "FILE_LINK_FIELDS": {
+      "Basic": "Front",
+      "Basic+": "Front",
+      "Basic++": "Front",
+      "Basic+++": "Front",
+      "Basic-73fde": "Front",
+      "Cloze ALL": "文字",
+      "Pot Card 2": "Front",
+      "Python - Basic": "Front",
+      "Python - Basic (and reversed card)": "Front",
+      "Python - Cloze": "Text",
+      "UVBasic-English": "英语单词",
+      "单词": "单词",
+      "图片遮盖": "遮盖",
+      "填空题": "文字",
+      "红宝书": "单词",
+      "问答题": "正面",
+      "问答题（同时生成翻转的卡片<可选>）": "正面",
+      "问答题（同时生成翻转的卡片）": "正面",
+      "问答题（输入答案）": "正面"
+    },
+    "CONTEXT_FIELDS": {
+      "Cloze ALL": "文字",
+      "问答题": "正面"
+    },
+    "FOLDER_DECKS": {
+      "未命名": "",
+      "第一个文件夹": "",
+      "第一个文件夹/第二个文件夹": "",
+      "norcx'anki'test": "",
+      "norcx'anki'test/asserts": ""
+    },
+    "FOLDER_TAGS": {
+      "未命名": "",
+      "第一个文件夹": "",
+      "第一个文件夹/第二个文件夹": "",
+      "norcx'anki'test": "",
+      "norcx'anki'test/asserts": ""
+    },
+    "Syntax": {
+      "Begin Note": "START",
+      "End Note": "END",
+      "Begin Inline Note": "STARTI",
+      "End Inline Note": "ENDI",
+      "Target Deck Line": "TARGET DECK",
+      "File Tags Line": "FILE TAGS",
+      "Delete Note Line": "DELETE",
+      "Frozen Fields Line": "FROZEN"
+    },
+    "Defaults": {
+      "Scan Directory": "",
+      "Tag": "Obsidian_to_Anki",
+      "Deck": "Default",
+      "Scheduling Interval": 0,
+      "Add File Link": true,
+      "Add Context": true,
+      "CurlyCloze": false,
+      "CurlyCloze - Highlights to Clozes": false,
+      "ID Comments": true,
+      "Add Obsidian Tags": false,
+      "Use Path as Deck": true,
+      "Add Card link": true
+    },
+    "IGNORED_FILE_GLOBS": [
+      "**/*.excalidraw.md"
+    ]
+  },
+  "Added Media": [
+    "Pasted image 20240419143443.png",
+    "Pasted image 20240419143952.png",
+    "Pasted image 20240419152053.png",
+    "Pasted image 20240419152108.png",
+    "Pasted image 20240419152116.png",
+    "Pasted image 20240419152119.png",
+    "Pasted image 20240504143655.png"
+  ],
+  "File Hashes": {
+    "这个文件不会出现.md": "3bf0f4061ead725b9f00d10156e48c32",
+    "这次必须成功.md": "c8cb44b25bf0f5f3abdb489ce570dea7",
+    "第一个文件夹/读书.md": "d41d8cd98f00b204e9800998ecf8427e",
+    "第一个文件夹/读一本好书.md": "2bc012e3b6e73af53f1e2254e494d7d2",
+    "第一个文件夹/第二个文件夹/你好呀.md": "09639afc110da5e7033d4e6ce12147ff",
+    "第一个文件夹/第二个文件夹/未命名.md": "ef1e094f5b366fe563e71c1f6bcd141c",
+    "第一个文件夹/第二个文件夹/你好.md": "d41d8cd98f00b204e9800998ecf8427e",
+    "要成功了.md": "9ff4e52b269f2e12afbb019771ca51c7",
+    "破案吧.md": "03e25ab08d38fd6ea0c97b27ad4a4b4a",
+    "未命名 1.md": "4c811787fb4a175e57da923063c1e41c",
+    "有笔记但是没有内容.md": "284f5c9fb85e25bcd79b43b83b1c3e33",
+    "未命名 4.md": "295a6be3b2f9283e4d143f2dc27d7ff2",
+    "未命名 2.md": "30a44ea90cb104d9b16dda3826232784",
+    "成功.md": "bcab17d6d9aa24ec021d86219ba80275",
+    "你是谁.md": "7ce5d9b5499bf82ca585cd0556562db2",
+    "什么都没有.md": "2228e977ebea8966e27929f43e39cb67",
+    "README.md": "5844997ffd21e5020ecaa7670e5d942e",
+    "图片测试.md": "0e71ded111d1d619f9693a3b48e20cc3",
+    "测试文件.md": "f0ccad7d3b2091db20689782f5b34cc5",
+    "Welcome.md": "5dce4937496ad2d20178a7578f1a1368",
+    "norcx'anki'test/未命名.md": "68a672a3c453707a5db64bd4da5324c5",
+    "未命名.md": "63d5a30db0177e57313c15e5cb709767",
+    "norcx'anki'test/挖空测试.md": "08d3f20ea7d3869cf4e63b8ad32533ae",
+    "未命名 1 1.md": "166ac5eb16bb207e951f3c68aa1f4943",
+    "一次添加成功测试.md": "988168da191b9968488324f0f79360fb",
+    "anki测试2.md": "76a3ee4bba713fca92310ecfe0d57a30",
+    "$测试.md": "3bce4a5b61225248526ad4c60e1a3037"
+  },
+  "fields_dict": {
+    "Basic": [
+      "Front",
+      "Back"
+    ],
+    "Basic+": [
+      "Front",
+      "Back"
+    ],
+    "Basic++": [
+      "Front",
+      "Back"
+    ],
+    "Basic+++": [
+      "Front",
+      "Back"
+    ],
+    "Basic-73fde": [
+      "Front",
+      "Back"
+    ],
+    "Cloze ALL": [
+      "文字",
+      "背面额外"
+    ],
+    "Pot Card 2": [
+      "Front",
+      "Back",
+      "Symbol1",
+      "Voice1",
+      "Symbol2",
+      "Voice2"
+    ],
+    "Python - Basic": [
+      "Front",
+      "Back - Basic",
+      "Back - Code",
+      "Additional Info",
+      "Example",
+      "Version"
+    ],
+    "Python - Basic (and reversed card)": [
+      "Front",
+      "Back",
+      "Additional Info",
+      "With Options",
+      "Example",
+      "Version"
+    ],
+    "Python - Cloze": [
+      "Text",
+      "Example",
+      "Version"
+    ],
+    "UVBasic-English": [
+      "英语单词",
+      "英美音标",
+      "中文释义",
+      "vocab简明",
+      "vocab扩展",
+      "真题原句",
+      "柯林斯星级",
+      "柯林斯解释",
+      "来源",
+      "英语发音"
+    ],
+    "单词": [
+      "单词",
+      "音标",
+      "助记词",
+      "线索",
+      "词性1",
+      "释义1",
+      "词性2",
+      "释义2",
+      "发音",
+      "拓展"
+    ],
+    "图片遮盖": [
+      "遮盖",
+      "图片",
+      "标题",
+      "背面额外",
+      "注释"
+    ],
+    "填空题": [
+      "文字",
+      "背面额外"
+    ],
+    "红宝书": [
+      "单词",
+      "音标",
+      "解释",
+      "红宝书",
+      "字源",
+      "不择手段背单词",
+      "趣味全助记",
+      "Audio"
+    ],
+    "问答题": [
+      "正面",
+      "背面"
+    ],
+    "问答题（同时生成翻转的卡片<可选>）": [
+      "正面",
+      "背面",
+      "添加翻转的卡片"
+    ],
+    "问答题（同时生成翻转的卡片）": [
+      "正面",
+      "背面"
+    ],
+    "问答题（输入答案）": [
+      "正面",
+      "背面"
+    ]
+  }
+}

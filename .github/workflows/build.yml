@@ -1,7 +1,7 @@
 name: Build
 
 env:
-  PLUGIN_NAME: obsidian-to-anki-plugin
+  PLUGIN_NAME: better-obsidian-to-anki
 
 on:
   push:
@@ -47,11 +47,11 @@ jobs:
       - name: Package
         run: |
           mkdir ${{ env.PLUGIN_NAME }}
-          cp main.js manifest.json styles.css README.md ${{ env.PLUGIN_NAME }}
+          cp main.js manifest.json styles.css ${{ env.PLUGIN_NAME }}
           zip -r ${{ env.PLUGIN_NAME }}.zip ${{ env.PLUGIN_NAME }}
 
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: ${{ env.PLUGIN_NAME }}
           path: |

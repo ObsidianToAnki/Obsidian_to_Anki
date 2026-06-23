@@ -5,6 +5,7 @@ import { AllFile } from './file'
 import * as AnkiConnect from './anki'
 import { basename } from 'path'
 import multimatch from "multimatch"
+import { AnkiConnectNote } from './interfaces/note-interface'
 interface addNoteResponse {
     result: number,
     error: string | null
@@ -118,6 +119,34 @@ export class FileManager {
         return tags_list
     }
 
+    getTemplatePath(file: TFile): string {
+        let template_path = file.path.slice(0, -file.extension.length - 1).replace(/\\/g, "/")
+        const scan_directory = this.data.scan_directory.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "")
+        if (scan_directory && template_path.startsWith(scan_directory + "/")) {
+            template_path = template_path.slice(scan_directory.length + 1)
+        }
+        return template_path
+    }
+
+    formatDeckPath(path: string): string {
+        return path.split("/").filter(Boolean).join("::")
+    }
+
+    renderDeckTemplate(template: string, file: TFile): string {
+        const template_path = this.getTemplatePath(file)
+        const parts = template_path.split("/").filter(Boolean)
+        const file_name = parts.length ? parts[parts.length - 1] : file.basename
+        const folder_path = parts.slice(0, -1).join("/")
+        const rendered = template
+            .replace(/{path}/g, this.formatDeckPath(template_path))
+            .replace(/{folder}/g, this.formatDeckPath(folder_path))
+            .replace(/{file}/g, file_name)
+            .replace(/:{3,}/g, "::")
+            .replace(/^::|::$/g, "")
+            .trim()
+        return rendered || "Default"
+    }
+
     dataToFileData(file: TFile): FileData {
         const folder_path_list: TFolder[] = this.getFolderPathList(file)
         let result: FileData = JSON.parse(JSON.stringify(this.data))
@@ -128,7 +157,7 @@ export class FileManager {
         result.NOTE_REGEXP = this.data.NOTE_REGEXP
         result.INLINE_REGEXP = this.data.INLINE_REGEXP
         result.EMPTY_REGEXP = this.data.EMPTY_REGEXP
-        result.template.deckName = this.getDefaultDeck(file, folder_path_list)
+        result.template.deckName = this.renderDeckTemplate(this.getDefaultDeck(file, folder_path_list), file)
         result.template.tags = this.getDefaultTags(file, folder_path_list)
         return result
     }
@@ -142,9 +171,10 @@ export class FileManager {
                 new AllFile(
                     content,
                     file.path,
-                    this.data.add_file_link ? this.getUrl(file) : "",
+                    this.data.add_file_link ? (this.data.add_card_link ? this.getUrl(file).slice(0,-3)+"%23%5E" :this.getUrl(file)) : "",
                     file_data,
-                    cache
+                    cache,
+                    this.data.add_card_link
                 )
             )
         }
@@ -279,6 +309,7 @@ export class FileManager {
             }
             file.card_ids = temp
         }
+        let temp: AnkiConnect.AnkiConnectRequest[] = []
         for (let index in this.ownFiles) {
             let i: number = parseInt(index)
             let ownFile = this.ownFiles[i]
@@ -286,10 +317,13 @@ export class FileManager {
             ownFile.tags = tag_list
             ownFile.writeIDs()
             ownFile.removeEmpties()
+            temp.push(ownFile.getAddNotesWithId())
             if (ownFile.file !== ownFile.original_file) {
                 await this.app.vault.modify(obFile, ownFile.file)
             }
         }
+        console.info("Requesting addition of id links...")
+        await AnkiConnect.invoke('multi', {actions: temp})
         await this.requests_2()
     }
 
@@ -306,6 +340,8 @@ export class FileManager {
         let temp: AnkiConnect.AnkiConnectRequest[] = []
         console.info("Requesting cards to be moved to target deck...")
         for (let file of this.ownFiles) {
+            if (file.card_ids.length === 0)
+            continue
             temp.push(file.getChangeDecks())
         }
         requests.push(AnkiConnect.multi(temp))
